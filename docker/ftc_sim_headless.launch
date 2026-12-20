@@ -1,0 +1,34 @@
+<!-- Headless variant of ftc_ctrl/launch/testSim.launch for the Docker demo:
+     gzserver only (no gzclient), physics unpaused, no joystick driver and no
+     hovering_example; the demo script plays the pilot's role instead. -->
+<launch>
+  <arg name="mav_name" default="hummingbird"/>
+  <arg name="world_name" default="basic"/>
+
+  <env name="GAZEBO_MODEL_PATH" value="${GAZEBO_MODEL_PATH}:$(find rotors_gazebo)/models"/>
+  <env name="GAZEBO_RESOURCE_PATH" value="${GAZEBO_RESOURCE_PATH}:$(find rotors_gazebo)/models"/>
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(find rotors_gazebo)/worlds/$(arg world_name).world"/>
+    <arg name="paused" value="false"/>
+    <arg name="gui" value="false"/>
+    <arg name="headless" value="true"/>
+    <arg name="verbose" value="false"/>
+  </include>
+
+  <group ns="$(arg mav_name)">
+    <include file="$(find rotors_gazebo)/launch/spawn_mav.launch">
+      <arg name="mav_name" value="$(arg mav_name)"/>
+      <arg name="model" value="$(find rotors_description)/urdf/mav_generic_odometry_sensor.gazebo"/>
+      <arg name="enable_logging" value="false"/>
+      <arg name="enable_ground_truth" value="true"/>
+      <arg name="log_file" value="$(arg mav_name)"/>
+    </include>
+
+    <node pkg="ftc_ctrl" name="ftc_ctrl" type="ftc_ctrl" output="screen">
+      <rosparam file="$(find ftc_ctrl)/parameters/simulation.yaml"/>
+    </node>
+    <node pkg="rotors_interface" name="rotors_interface" type="rotors_interface" output="screen">
+      <rosparam file="$(find ftc_ctrl)/parameters/simulation.yaml"/>
+    </node>
+  </group>
+</launch>
